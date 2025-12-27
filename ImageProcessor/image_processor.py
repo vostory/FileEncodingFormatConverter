@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from PIL import Image
 import os
+from generate_icon import generate_icon
 
 class ImageProcessor:
     def __init__(self, root):
@@ -91,6 +92,13 @@ class ImageProcessor:
         format_combobox.pack(side=tk.LEFT, padx=5, pady=5)
         
         ttk.Button(format_frame, text="转换格式", command=self.convert_format).pack(side=tk.LEFT, padx=10, pady=5)
+        
+        # 生成ICO图标
+        icon_frame = ttk.Frame(func_frame, padding="5")
+        icon_frame.pack(fill=tk.X, pady=5, expand=False)
+        
+        ttk.Label(icon_frame, text="生成ICO图标: ").pack(side=tk.LEFT, padx=5, pady=5)
+        ttk.Button(icon_frame, text="生成图标", command=self.generate_ico).pack(side=tk.LEFT, padx=10, pady=5)
         
         # 执行按钮
         btn_frame = ttk.Frame(main_frame, padding="5")
@@ -270,6 +278,42 @@ class ImageProcessor:
             except Exception as e:
                 messagebox.showerror("错误", f"保存图片失败: {str(e)}")
                 self.status_var.set("保存图片失败")
+    
+    def generate_ico(self):
+        if not self.image:
+            messagebox.showwarning("警告", "请先打开一张图片")
+            return
+        
+        # 选择保存ICO文件的路径
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".ico",
+            filetypes=[
+                ("ICO文件", "*.ico"),
+                ("所有文件", "*.*")
+            ]
+        )
+        
+        if file_path:
+            try:
+                # 保存当前图片为临时文件
+                temp_path = "temp_icon_source.png"
+                self.image.save(temp_path, format="PNG")
+                
+                # 调用generate_icon函数生成ICO
+                success = generate_icon(temp_path, file_path)
+                
+                # 删除临时文件
+                os.remove(temp_path)
+                
+                if success:
+                    self.status_var.set(f"已生成ICO图标: {os.path.basename(file_path)}")
+                    messagebox.showinfo("成功", "ICO图标生成成功")
+                else:
+                    messagebox.showerror("错误", "生成ICO图标失败")
+                    self.status_var.set("生成ICO图标失败")
+            except Exception as e:
+                messagebox.showerror("错误", f"生成ICO图标失败: {str(e)}")
+                self.status_var.set("生成ICO图标失败")
 
 if __name__ == "__main__":
     root = tk.Tk()

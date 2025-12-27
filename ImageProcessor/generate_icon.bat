@@ -2,6 +2,8 @@
 REM 自动生成ICO图标批处理脚本
 REM 使用方法: generate_icon.bat [输入图片路径] [输出ICO文件路径] [可选: --sizes 16 32 48 ...]
 
+REM 使用本地变量，避免影响调用者
+setlocal
 set "PYTHON_SCRIPT=generate_icon.py"
 
 REM 检查Python是否已安装
@@ -40,3 +42,5 @@ REM 执行Python脚本
 python "%PYTHON_SCRIPT%" %1 %2 %3 %4 %5 %6 %7 %8 %9
 
 pause
+
+endlocal

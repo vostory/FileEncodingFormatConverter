@@ -6,6 +6,12 @@ chcp 65001
 set "PYTHON_SCRIPT=image_processor.py"
 set "APP_NAME=ImageProcessor"
 
+REM 生成测试图片作为图标源
+python create_test_image.py
+
+REM 生成ICO图标
+call generate_icon.bat test_input.png test_output.ico
+
 REM 检查Python是否已安装
 python --version >nul 2>&1
 if %ERRORLEVEL% neq 0 (
